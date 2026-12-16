@@ -34,6 +34,7 @@ def test_wrong_log_level(clean_env, monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(ValidationError, match="log_level"):
         Settings(_env_file=None)
 
+
 def test_hidden_api_key(clean_env, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LLM_API_KEY", "1234")
     cfg = Settings(_env_file=None)
