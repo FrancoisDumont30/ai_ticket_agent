@@ -21,12 +21,11 @@ class TicketOut(BaseModel):
     priority: Literal["low", "medium", "high"]
     needs_human_review: bool
     service: Literal[
-        "IT Support",
-        "Service Outages and Maintenance",
-        "Human Resources",
-        "Product Support",
-        "Technical Support",
         "Billing and Payments",
+        "Human Resources",
+        "IT Support",
+        "Product Support",
+        "Service Outages and Maintenance",
         "Technical Support",
         "Unknown",
     ]

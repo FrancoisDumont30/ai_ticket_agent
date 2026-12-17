@@ -16,11 +16,6 @@ ai_ticket_agent/
 ├── src/  
 │   └── ai_ticket_agent/  
 │       ├── __init__.py  
-│       ├── core/  
-│       │   ├── __init__.py  
-│       │   ├── config.py         # Settings, SecretStr, get_settings() (@lru_cache)  
-│       │   ├── schemas.py        # TicketIn, TriageOut, FeedbackIn  
-│       │   └── exceptions.py     # Erreurs métier typées  
 │       ├── api/  
 │       │   ├── __init__.py  
 │       │   ├── main.py         # Point d'entrée FastAPI + lifespan  
@@ -30,6 +25,11 @@ ai_ticket_agent/
 │       │       ├── health.py     # GET /health  
 │       │       ├── triage.py     # POST /triage  
 │       │       └── feedback.py   # POST /feedback  
+│       ├── core/  
+│       │   ├── __init__.py  
+│       │   ├── config.py         # Settings, SecretStr, get_settings() (@lru_cache)  
+│       │   ├── schemas.py        # TicketIn, TriageOut, FeedbackIn  
+│       │   └── exceptions.py     # Erreurs métier typées  
 │       ├── triage/               # Logique hybride : règles -> ML -> LLM  
 │       │   ├── __init__.py  
 │       │   ├── rules.py          # Règles déterministes rapides (anti-AI-overuse)  
