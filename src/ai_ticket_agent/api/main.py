@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from ai_ticket_agent.api.routes.health import router as health_router
+from ai_ticket_agent.api.routes.triage import router as triage_router
 
 app = FastAPI()
 
@@ -11,3 +12,5 @@ def read_root():
 
 
 app.include_router(health_router)
+
+app.include_router(triage_router)
