@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 
+from ai_ticket_agent.api.routes.health import router as health_router
+
 app = FastAPI()
 
 
@@ -8,7 +10,4 @@ def read_root():
     return {"message": "Welcome to the AI Ticket Agent"}
 
 
-@app.get("/health")
-def health():
-    """Health check endpoint to verify the API is running."""
-    return {"status": "ok"}
+app.include_router(health_router)
