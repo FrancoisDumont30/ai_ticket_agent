@@ -1,20 +1,19 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, model_validator
 
 
 class TicketIn(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    subject: str
-    body: str
+    subject: str | None = None
+    body: str | None = None
 
-    @field_validator("subject", "body")
-    @classmethod
-    def not_blank(cls, value: str) -> str:
-        if not value.strip():
-            raise ValueError("must not be blank")
-        return value.strip()
+    @model_validator(mode="after")
+    def au_moins_un(self) -> "TicketIn":
+        if not self.subject and not self.body:
+            raise ValueError("subject ou body obligatoire")
+        return self
 
 
 class TicketOut(BaseModel):
