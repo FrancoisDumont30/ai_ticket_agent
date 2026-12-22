@@ -47,9 +47,8 @@ def test_chunk_content():
 
     result = chunk_text(texte, "chunking_test_3")
 
-    assert 'Question 1' in result[0].page_content
-    assert 'Answer 1' in result[0].page_content
-
+    assert "Question 1" in result[0].page_content
+    assert "Answer 1" in result[0].page_content
 
 
 # 4	Texte sans ##
