@@ -7,7 +7,10 @@ wheels/
 *.egg-info
 .pytest_cache/
 .ruff_cache/
+
+# logs and data
 logs/
+data/tickets.jsonl
 
 # Virtual environments
 .venv
