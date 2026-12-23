@@ -4,7 +4,7 @@ from langchain_core.documents import Document
 
 from ai_ticket_agent.genai.chunking import chunk_text
 from ai_ticket_agent.genai.embeding import build_embedding_model
-from ai_ticket_agent.genai.indexer import chunk_indexer
+from ai_ticket_agent.genai.indexing import chunk_indexer
 
 
 # Charger_documents(dossier: Path)
@@ -30,9 +30,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-# Charger la configuration.
-# Charger les documents de data/knowledge_base.
-# Créer le modèle, indexer, afficher le nombre.
-
-# Termine par le bloc if __name__ == "__main__":
