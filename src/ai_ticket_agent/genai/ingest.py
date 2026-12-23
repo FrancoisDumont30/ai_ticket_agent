@@ -1,5 +1,7 @@
+import os
 from pathlib import Path
 
+from dotenv import load_dotenv
 from langchain_core.documents import Document
 
 from ai_ticket_agent.genai.chunking import chunk_text
@@ -19,10 +21,13 @@ def document_loader(folder: Path) -> list[Document]:
 
 # Main
 def main() -> None:
-    folder = Path("data/knowledge_base/")
-    chuncks = document_loader(folder)
+    load_dotenv()
+    API_KEY = os.getenv("LLM_API_KEY")
 
-    modele = build_embedding_model()
+    folder = Path("data/knowledge_base/")
+
+    chuncks = document_loader(folder)
+    modele = build_embedding_model(API_KEY)
 
     ingest = chunk_indexer(chuncks, modele)
     print(ingest)
