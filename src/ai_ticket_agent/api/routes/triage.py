@@ -29,8 +29,11 @@ def triage(ticket: TicketIn) -> TicketOut:
             service="Unknown",
         )
 
-    # jsonl storage
-    append_ticket_record(ticket_id, ticket, out, route)
+    # Une erreur d'écriture ne doit pas empêcher le retour de la décision.
+    try:
+        append_ticket_record(ticket_id, ticket, out, route)
+    except OSError:
+        logger.exception("Impossible d'enregistrer le ticket ticket_id=%s", ticket_id)
 
     duration_ms = (time.perf_counter() - start) * 1000
 
