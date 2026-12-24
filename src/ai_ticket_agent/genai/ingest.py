@@ -1,11 +1,10 @@
-import os
 from pathlib import Path
 
-from dotenv import load_dotenv
 from langchain_core.documents import Document
 
+from ai_ticket_agent.core.config import get_settings
 from ai_ticket_agent.genai.chunking import chunk_text
-from ai_ticket_agent.genai.embeding import build_embedding_model
+from ai_ticket_agent.genai.embedding import build_embedding_model
 from ai_ticket_agent.genai.indexing import chunk_indexer
 
 
@@ -21,13 +20,17 @@ def document_loader(folder: Path) -> list[Document]:
 
 # Main
 def main() -> None:
-    load_dotenv()
-    API_KEY = os.getenv("LLM_API_KEY")
 
-    folder = Path("data/knowledge_base/")
+    cfg = get_settings()
 
-    chuncks = document_loader(folder)
-    modele = build_embedding_model(API_KEY)
+    api_key = cfg.llm_api_key
+    if api_key is None:
+        raise RuntimeError("llm_api_key manquante dans Settings / .env")
+
+    knowledge_folder = cfg.knowledge_folder
+
+    chuncks = document_loader(knowledge_folder)
+    modele = build_embedding_model(api_key)
 
     ingest = chunk_indexer(chuncks, modele)
     print(ingest)

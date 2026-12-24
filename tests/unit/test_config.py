@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
@@ -16,6 +18,10 @@ def test_settings_defaults(clean_env) -> None:
     assert cfg.app_env == "dev"
     assert cfg.log_level == "INFO"
     assert cfg.llm_api_key is None
+    assert cfg.knowledge_folder == Path("data/knowledge_base")
+    assert cfg.qdrant_path == Path("data/qdrant_storage")
+    assert cfg.qdrant_collection == "knowledge_base"
+    assert cfg.embedding_model == "gemini-embedding-001"
 
 
 def test_replace_settings_value(clean_env, monkeypatch: pytest.MonkeyPatch) -> None:
