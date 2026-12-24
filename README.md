@@ -1,67 +1,83 @@
-### File tree
+# AI Ticket Agent
 
-ai_ticket_agent/  
-├── .env                          # Variables locales (ignoré par git)  
-├── .env.example                  # Modèle des variables attendues  
-├── .gitignore  
-├── pyproject.toml                # Dépendances (uv) + [build-system]  
-├── uv.lock  
-├── README.md  
-├── .github/  
-│   └── workflows/  
-│       └── ci.yml                 # Github CI 
-├── data/  
-│   ├── raw/  
-│   └── processed/  
-├── src/  
-│   └── ai_ticket_agent/  
-│       ├── __init__.py  
-│       ├── api/  
-│       │   ├── __init__.py  
-│       │   ├── main.py         # Point d'entrée FastAPI + lifespan  
-│       │   ├── deps.py           # Dépendances injectées (Depends)  
-│       │   └── routes/  
-│       │       ├── __init__.py  
-│       │       ├── health.py     # GET /health  
-│       │       ├── triage.py     # POST /triage  
-│       │       └── feedback.py   # POST /feedback  
-│       ├── core/  
-│       │   ├── __init__.py  
-│       │   ├── config.py         # Settings, SecretStr, get_settings() (@lru_cache)  
-│       │   ├── schemas.py        # TicketIn, TriageOut, FeedbackIn  
-│       │   └── exceptions.py     # Erreurs métier typées  
-│       ├── triage/               # Logique hybride : règles -> ML -> LLM  
-│       │   ├── __init__.py  
-│       │   ├── rules.py          # Règles déterministes rapides (anti-AI-overuse)  
-│       │   ├── ml_classifier.py  # Classifieur scikit-learn (inférence / chargement)  
-│       │   └── orchestrator.py   # Décision cascade : règles / ML / escalade LLM  
-│       ├── genai/                # Couche LLM & recherche vectorielle (Qdrant)  
-│       │   ├── __init__.py  
-│       │   ├── llm_client.py     # Appel LLM (résumé, brouillon réponse, fallback)  
-│       │   ├── prompts.py        # Templates de prompts structurés  
-│       │   └── vector_store.py   # Client Qdrant (fichier local en dev, service en prod)  
-│       ├── monitoring/           # Observabilité & boucles de feedback  
-│       │   ├── __init__.py  
-│       │   ├── logging.py        # Configuration logs (LOG_LEVEL, structlog/logging)  
-│       │   └── metrics.py        # Compteurs (taux escalade LLM, latence, hits règles)  
-│       └── eval/                 # Évaluation & entraînement hors ligne  
-│           ├── __init__.py  
-│           ├── datasets/         # Jeux de tickets de test / benchmark  
-│           ├── evaluate.py       # Métriques (précision, coût/escalade LLM)  
-│           └── train_ml.py       # Entraînement & export du modèle scikit-learn  
-└── tests/  
-    ├── __init__.py  
-    ├── conftest.py               # Fixtures (cache_clear, client FastAPI de test)  
-    ├── test_config.py  
-    ├── test_schemas.py  
-    ├── test_rules.py  
-    └── test_triage_api.py  
+L'API FastAPI accepte un ticket avec un `subject`, un `body` ou les deux. Elle applique des règles de triage, puis renvoie un résultat à vérifier par un humain si aucune règle ne s'applique. La décision et le contenu du ticket sont enregistrés localement dans `data/tickets.jsonl`.
 
+L'indexation des FAQ dans Qdrant est une commande séparée. L'API ne consulte pas cet index pour trier les tickets.
 
+## Lancer l'API
 
+Depuis la racine du dépôt, avec [uv](https://docs.astral.sh/uv/) et Python 3.13 :
 
-### Data source
-https://huggingface.co/datasets/Tobi-Bueck/customer-support-tickets/tree/main  
+```bash
+uv sync --locked --dev
+uv run uvicorn ai_ticket_agent.api.main:app --reload
+```
 
-columns : subject,body, answer, type, queue, priority, language,version,  
-tag_1,tag_2,tag_3,tag_4,tag_5,tag_6,tag_7,tag_8  
+- `GET /` : accueil de l'API.
+- `GET /health/` : état de l'API.
+- `POST /triage/` : triage d'un ticket.
+- `GET /docs` : documentation interactive FastAPI.
+
+L'API de triage ne demande pas de clé. Pour indexer les FAQ, copier `.env.exemple` en `.env`, renseigner `LLM_API_KEY`, puis lancer `uv run python -m ai_ticket_agent.genai.ingest`. Cette commande remplace la collection Qdrant locale si des documents sont trouvés.
+
+## Arborescence
+
+Les fichiers `__init__.py` sont omis pour alléger la lecture.
+
+```text
+ai_ticket_agent/
+├── .env.exemple                 # Modèle de fichier .env local (le .env n'est pas versionné)
+├── .github/
+│   └── workflows/
+│       └── ci.yml               # Installation, lint et tests
+├── .gitignore                   # Fichiers locaux et résultats générés à ne pas versionner
+├── .python-version              # Version de Python du projet
+├── README.md
+├── main.py                      # Script de démonstration, ne lance pas l'API
+├── pyproject.toml               # Dépendances, configuration et build
+├── uv.lock                      # Versions verrouillées des dépendances
+├── data/
+│   ├── knowledge_base/          # FAQ Markdown utilisées pour l'indexation
+│   │   ├── faq_billing.md
+│   │   └── faq_technical.md
+│   └── raw/
+│       └── dataset.csv          # Jeu de tickets source, non utilisé par l'API actuelle
+├── src/
+│   └── ai_ticket_agent/
+│       ├── api/
+│       │   ├── main.py          # Application FastAPI et enregistrement des routes
+│       │   └── routes/
+│       │       ├── health.py    # Vérification de l'état de l'API
+│       │       └── triage.py    # Triage par règles, repli et sauvegarde de la décision
+│       ├── core/
+│       │   ├── config.py        # Paramètres de l'application et de l'indexation
+│       │   └── schemas.py       # Modèles d'entrée (TicketIn) et de sortie (TicketOut)
+│       ├── genai/
+│       │   ├── chunking.py      # Découpage des FAQ Markdown
+│       │   ├── client.py        # Client SDK Google GenAI, non utilisé actuellement
+│       │   ├── embedding.py     # Création du modèle d'embedding
+│       │   ├── indexing.py      # Indexation des segments dans Qdrant
+│       │   └── ingest.py        # Commande d'indexation des FAQ
+│       ├── monitoring/
+│       │   └── logger.py        # Logs console et fichier avec rotation
+│       ├── storage/
+│       │   └── jsonl_store.py   # Enregistrement local des tickets et des décisions
+│       └── triage/
+│           └── rules.py         # Règles de triage déterministes
+└── tests/
+    ├── unit/                    # Tests unitaires
+    └── integration/             # Tests d'intégration
+```
+
+## Vérifications locales
+
+```bash
+uv run ruff check .
+uv run pytest
+```
+
+## Source des données
+
+[Customer Support Tickets (Tobi-Bueck, Hugging Face)](https://huggingface.co/datasets/Tobi-Bueck/customer-support-tickets/tree/main)
+
+Colonnes : `subject`, `body`, `answer`, `type`, `queue`, `priority`, `language`, `version`, `tag_1` à `tag_8`.
