@@ -3,6 +3,8 @@ import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
+from ai_ticket_agent.core.config import get_settings
+
 
 def setup_logging(level: int = logging.INFO, log_dir: str = "logs") -> logging.Logger:
     logger = logging.getLogger("ai_ticket_agent")
@@ -33,4 +35,4 @@ def setup_logging(level: int = logging.INFO, log_dir: str = "logs") -> logging.L
     return logger
 
 
-logger = setup_logging()
+logger = setup_logging(level=logging.getLevelNamesMapping()[get_settings().log_level])
