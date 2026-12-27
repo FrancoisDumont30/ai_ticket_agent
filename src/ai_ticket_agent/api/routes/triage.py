@@ -14,7 +14,7 @@ router = APIRouter(prefix="/triage", tags=["triage"])
 @router.post("/")
 def triage(ticket: TicketIn) -> TicketOut:
     start = time.perf_counter()
-    ticket_id = getattr(ticket, "id", None) or str(uuid.uuid4())[:8]
+    ticket_id = str(uuid.uuid4())[:8]
 
     result = triage_rules(ticket)
     if result is not None:
